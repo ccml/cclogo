@@ -1,0 +1,27 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cclogo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "start"
+      ],
+      "port": 4210
+    },
+    {
+      "name": "cclogo-prod",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4211",
+        "--directory",
+        "frontend/dist/frontend/browser"
+      ],
+      "port": 4211
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+:host {
+  position: relative;
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel-deep);
+}
+
+.canvas-host {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+
+  ::ng-deep canvas {
+    display: block;
+  }
+}
+
+.toolbar {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.views {
+  top: 0.6rem;
+  left: 0.6rem;
+}
+
+.options {
+  top: 0.6rem;
+  right: 0.6rem;
+  justify-content: flex-end;
+}
+
+.chip {
+  background: rgb(18 24 40 / 0.82);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
+}
+
+.webgl-error {
+  position: absolute;
+  inset: 40% 1rem auto;
+  text-align: center;
+  color: var(--danger);
+}
+
+/* Écran étroit : les options passent sous les vues au lieu de les chevaucher. */
+@media (max-width: 599px) {
+  .options {
+    top: 2.9rem;
+    left: 0.6rem;
+    right: auto;
+    justify-content: flex-start;
+  }
+}

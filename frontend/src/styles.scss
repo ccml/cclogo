@@ -1,0 +1,88 @@
+/* CCLogo : thème sombre unique, pensé pour la vue 3D. Polices système uniquement :
+ * rien n'est chargé depuis le réseau (application hors ligne). */
+
+:root {
+  --ink: #e6e9f2;
+  --ink-soft: #8f9bb8;
+  --panel: #151c2e;
+  --panel-deep: #0d1220;
+  --line: #263152;
+  --accent: #3ddc84;
+  --accent-deep: #17603c;
+  --danger: #ff6b6b;
+
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--panel-deep);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+}
+
+.btn {
+  background: var(--panel-deep);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.38rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #062312;
+    font-weight: 600;
+
+    &:hover {
+      filter: brightness(1.1);
+    }
+  }
+}
+
+.ghost {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

@@ -1,0 +1,35 @@
+<div class="canvas-host" #canvasHost></div>
+
+@if (webglError()) {
+  <p class="webgl-error">Votre navigateur ne permet pas l'affichage 3D (WebGL indisponible).</p>
+}
+
+<div class="toolbar views" role="group" aria-label="Point de vue">
+  @for (view of views; track view.id) {
+    <button type="button" class="chip" [title]="view.title" (click)="setView(view.id)">
+      {{ view.label }}
+    </button>
+  }
+  <button type="button" class="chip" title="Ajuster la vue au dessin" (click)="fit()">
+    Recadrer
+  </button>
+</div>
+
+<div class="toolbar options">
+  <label class="chip toggle" title="Afficher les axes (x rouge, y vert, z bleu)">
+    <input type="checkbox" [checked]="axes()" (change)="axes.set($any($event.target).checked)" />
+    Axes
+  </label>
+  <label class="chip toggle" title="Afficher la grille du plan XY">
+    <input type="checkbox" [checked]="grid()" (change)="grid.set($any($event.target).checked)" />
+    Grille
+  </label>
+  <button
+    type="button"
+    class="chip"
+    title="Enregistrer l'image de la vue (PNG)"
+    (click)="exportPng()"
+  >
+    PNG
+  </button>
+</div>

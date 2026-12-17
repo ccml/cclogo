@@ -1,0 +1,216 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+
+  strong {
+    color: var(--accent);
+  }
+
+  .logo {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: var(--accent);
+    transform: rotate(20deg);
+  }
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.run {
+  margin-left: auto;
+}
+
+select {
+  background: var(--panel-deep);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  max-width: 14rem;
+}
+
+.menu {
+  position: relative;
+
+  summary {
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .menu-items {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 4px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 13rem;
+    white-space: nowrap;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.3rem;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+
+    button {
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--ink);
+      font: inherit;
+      padding: 0.45rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--panel-deep);
+      }
+      &.danger {
+        color: var(--danger);
+      }
+      &:disabled {
+        background: none;
+        opacity: 0.45;
+        cursor: default;
+      }
+    }
+  }
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+
+  input {
+    width: 6.5rem;
+    accent-color: var(--accent);
+  }
+
+  .speed-label {
+    min-width: 5.5rem;
+    color: var(--ink);
+  }
+}
+
+.update {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.4rem;
+  background: var(--accent-deep);
+}
+
+.notice {
+  position: fixed;
+  z-index: 20;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 0.55rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+.tabs {
+  display: none;
+}
+
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(320px, 2fr) 3fr;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.code-pane {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(8rem, 32%);
+  min-height: 0;
+  border-right: 1px solid var(--line);
+
+  app-console {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.loading {
+  padding: 1rem;
+  color: var(--ink-soft);
+}
+
+/* Petit écran : programme et vue 3D en onglets. Les deux restent dans le DOM
+   (la vue 3D garde son dessin) ; on masque seulement celui qui n'est pas actif. */
+@media (max-width: 899px) {
+  .run {
+    margin-left: 0;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+
+    button {
+      flex: 1;
+      background: var(--panel);
+      color: var(--ink-soft);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0.55rem;
+      font: inherit;
+      cursor: pointer;
+
+      &.active {
+        color: var(--ink);
+        border-bottom-color: var(--accent);
+      }
+    }
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .code-pane {
+    border-right: none;
+  }
+
+  .workspace[data-tab='program'] .view-pane,
+  .workspace[data-tab='view'] .code-pane {
+    display: none;
+  }
+}

@@ -1,0 +1,170 @@
+<ng-template #runnable let-item let-name="name">
+  <div class="example">
+    <pre>{{ item.example }}</pre>
+    <button
+      type="button"
+      class="try"
+      [attr.aria-label]="name ? 'Essayer l’exemple de ' + name : null"
+      title="Voir le résultat ici, sans toucher à votre programme"
+      (click)="tryExample(item.example)"
+    >
+      Essayer
+    </button>
+  </div>
+  <!-- `track run.id` : un nouvel essai repart d'un résultat neuf. -->
+  @for (run of tried(); track run.id) {
+    @if (run.source === item.example) {
+      <app-example-result [source]="run.source" />
+    }
+  }
+</ng-template>
+
+<dialog #dialog aria-labelledby="help-title" (close)="open.set(false)">
+  <header>
+    <h2 id="help-title">Aide</h2>
+    <div class="tabs" role="group" aria-label="Contenu de l’aide">
+      @for (t of tabs(); track t.id) {
+        <button type="button" [attr.aria-pressed]="t.id === tab()" (click)="setTab(t.id)">
+          {{ t.label }}
+          @if (searching()) {
+            ({{ t.found }})
+          }
+        </button>
+      }
+    </div>
+    <input
+      #search
+      type="search"
+      aria-label="Chercher dans l’aide"
+      placeholder="Chercher : FD, tourner, pause…"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      [value]="query()"
+      (input)="setQuery(search.value)"
+    />
+    <button type="button" class="close" aria-label="Fermer l’aide" (click)="open.set(false)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3 L13 13 M13 3 L3 13" /></svg>
+    </button>
+  </header>
+
+  <div class="body">
+    <nav aria-label="Sommaire de l’aide">
+      @for (entry of contents(); track entry.title; let i = $index) {
+        <button
+          type="button"
+          [attr.aria-current]="!searching() && i === position() ? 'page' : null"
+          (click)="goTo(i)"
+        >
+          <span>{{ entry.title }}</span>
+          @if (entry.count !== null) {
+            <span class="count">{{ entry.count }}</span>
+          }
+        </button>
+      }
+    </nav>
+    <!-- Petit écran : le sommaire devient une liste déroulante. -->
+    <select #contentsSelect aria-label="Sommaire de l’aide" (change)="goTo(+contentsSelect.value)">
+      @if (searching()) {
+        <option value="" selected disabled>Sommaire…</option>
+      }
+      @for (entry of contents(); track entry.title; let i = $index) {
+        <option [value]="i" [selected]="!searching() && i === position()">{{ entry.title }}</option>
+      }
+    </select>
+
+    <div class="content" #content tabindex="0" role="region" aria-labelledby="help-section">
+      <h3 id="help-section">{{ title() }}</h3>
+
+      @if (nothingFound()) {
+        <p>
+          Aucun résultat dans cet onglet.
+          @if (!elsewhere()) {
+            Essayez un mot plus court, ou son abréviation.
+          }
+        </p>
+        @if (elsewhere(); as other) {
+          <button type="button" class="try" (click)="setTab(other.id)">
+            Voir dans « {{ other.label }} » ({{ other.found }})
+          </button>
+        }
+      } @else if (tab() === 'language') {
+        @for (c of categories(); track c.title) {
+          @if (searching()) {
+            <h4 class="category">{{ c.title }}</h4>
+          } @else if (c.intro) {
+            <p class="intro">{{ c.intro }}</p>
+          }
+          @for (topic of c.topics; track topic.name) {
+            <article>
+              <h4>
+                <code>{{ topic.usage }}</code>
+                @if (aliasesOf(topic); as aliases) {
+                  @if (aliases.length > 0) {
+                    <span class="aliases">
+                      ou <code>{{ aliases.join(', ') }}</code>
+                    </span>
+                  }
+                }
+              </h4>
+              <p>{{ topic.summary }}</p>
+              <ng-container
+                [ngTemplateOutlet]="runnable"
+                [ngTemplateOutletContext]="{ $implicit: topic, name: topic.name }"
+              />
+            </article>
+          }
+        }
+      } @else if (searching()) {
+        <ul class="found">
+          @for (c of foundChapters(); track c.title) {
+            <li>
+              <button type="button" (click)="goToChapter(c.title)">{{ c.title }}</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        @for (block of chapter().blocks; track $index) {
+          @switch (block.kind) {
+            @case ('text') {
+              <p>{{ block.text }}</p>
+            }
+            @case ('note') {
+              <p class="note"><strong>À savoir.</strong> {{ block.text }}</p>
+            }
+            @case ('list') {
+              <ul>
+                @for (item of block.items; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            }
+            @case ('steps') {
+              <ol>
+                @for (item of block.items; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ol>
+            }
+            @case ('terms') {
+              <dl>
+                @for (row of block.rows; track row[0]) {
+                  <div>
+                    <dt>{{ row[0] }}</dt>
+                    <dd>{{ row[1] }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+            @case ('example') {
+              <ng-container
+                [ngTemplateOutlet]="runnable"
+                [ngTemplateOutletContext]="{ $implicit: block }"
+              />
+            }
+          }
+        }
+      }
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,146 @@
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true" class="logo">
+      <path d="M16 3 L26 26 L16 20 L6 26 Z" />
+    </svg>
+    <span>CC<strong>Logo</strong></span>
+  </div>
+
+  <div class="group programs" role="group" aria-label="Programmes">
+    <select
+      aria-label="Programme ouvert"
+      [value]="programs.currentId() ?? ''"
+      (change)="select($any($event.target).value)"
+    >
+      @for (program of programs.programs(); track program.id) {
+        <option [value]="program.id" [selected]="program.id === programs.currentId()">
+          {{ program.name }}
+        </option>
+      }
+    </select>
+    <button type="button" class="btn" (click)="newProgram()" title="Nouveau programme">
+      Nouveau
+    </button>
+    <details class="menu">
+      <summary class="btn" title="Autres actions">…</summary>
+      <div class="menu-items">
+        <button type="button" (click)="rename()">Renommer</button>
+        <button type="button" (click)="import(fileInput)">Importer un fichier .logo</button>
+        <button
+          type="button"
+          (click)="overwrite()"
+          [disabled]="!programs.current()?.file"
+          [title]="overwriteHint()"
+        >
+          Écraser {{ programs.current()?.file?.name ?? 'le fichier .logo' }}
+        </button>
+        <button type="button" (click)="export()">Exporter en .logo</button>
+        <button type="button" class="danger" (click)="remove()">Supprimer</button>
+      </div>
+    </details>
+    <input
+      #fileInput
+      type="file"
+      accept=".logo,.lgo,.txt,text/plain"
+      hidden
+      (change)="importFromInput(fileInput)"
+    />
+    <select
+      #exampleSelect
+      class="examples"
+      aria-label="Ouvrir un exemple"
+      (change)="openExample(exampleSelect.value, exampleSelect)"
+    >
+      <option value="" selected>Exemples…</option>
+      @for (example of examples; track example.name; let i = $index) {
+        <option [value]="i" [title]="example.description">{{ example.name }}</option>
+      }
+    </select>
+    <button
+      type="button"
+      class="btn help-button"
+      aria-haspopup="dialog"
+      (click)="helpOpen.set(true)"
+      title="Manuel d’utilisation et langage Logo"
+    >
+      ? Aide
+    </button>
+  </div>
+
+  <div class="group run" role="group" aria-label="Exécution">
+    <button
+      type="button"
+      class="btn primary"
+      (click)="run()"
+      title="Exécuter le programme (Ctrl+Entrée)"
+    >
+      ▶ Exécuter
+    </button>
+    <button type="button" class="btn" (click)="togglePause()" [disabled]="!running()">
+      {{ runtime.status() === 'paused' ? 'Reprendre' : 'Pause' }}
+    </button>
+    <button type="button" class="btn" (click)="runtime.stop()" [disabled]="!running()">
+      ■ Arrêter
+    </button>
+    <button
+      type="button"
+      class="btn"
+      (click)="runtime.clearScreen()"
+      [disabled]="running()"
+      title="Effacer le dessin"
+    >
+      Effacer
+    </button>
+    <label class="speed">
+      <span>Vitesse</span>
+      <input
+        type="range"
+        min="1"
+        [max]="speeds.length"
+        step="1"
+        [value]="runtime.speed()"
+        (input)="runtime.setSpeed(+$any($event.target).value)"
+        [attr.aria-valuetext]="speeds[runtime.speed() - 1].label"
+      />
+      <span class="speed-label">{{ speeds[runtime.speed() - 1].label }}</span>
+    </label>
+  </div>
+</header>
+
+@if (updateReady()) {
+  <div class="update" role="status">
+    Une nouvelle version de CCLogo est disponible.
+    <button type="button" class="btn primary" (click)="reload()">Recharger</button>
+  </div>
+}
+
+@if (notice(); as message) {
+  <div class="notice" role="status">{{ message }}</div>
+}
+
+<nav class="tabs" aria-label="Affichage">
+  <button type="button" [class.active]="tab() === 'program'" (click)="tab.set('program')">
+    Programme
+  </button>
+  <button type="button" [class.active]="tab() === 'view'" (click)="tab.set('view')">Vue 3D</button>
+</nav>
+
+<main class="workspace" [attr.data-tab]="tab()">
+  <section class="code-pane" aria-label="Programme">
+    @if (programs.current(); as program) {
+      <app-editor
+        [source]="program.source"
+        [docKey]="program.id"
+        [error]="runtime.error()"
+        (sourceChange)="onSourceChange($event)"
+        (runRequested)="run()"
+      />
+    } @else {
+      <div class="loading">Chargement des programmes…</div>
+    }
+    <app-console />
+  </section>
+  <app-viewer class="view-pane" aria-label="Vue 3D" />
+</main>
+
+<app-help [(open)]="helpOpen" />

@@ -1,0 +1,34 @@
+<div class="log" #log role="log" aria-live="polite" aria-label="Sortie de la console">
+  @for (line of runtime.output(); track $index) {
+    <div class="line" [class]="line.kind">
+      @if (line.kind === 'input') {
+        <span class="prompt" aria-hidden="true">?</span>
+      }
+      {{ line.text }}
+    </div>
+  } @empty {
+    <div class="hint">
+      Tapez une instruction ci-dessous, par exemple <code>FD 100</code>, puis Entrée.
+    </div>
+  }
+</div>
+<form class="prompt-line" (submit)="submit($event, commandInput)">
+  <span class="prompt" aria-hidden="true">?</span>
+  <input
+    #commandInput
+    type="text"
+    name="command"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    aria-label="Instruction Logo"
+    placeholder="FD 100 RT 90"
+    (keydown.arrowup)="browse($event, commandInput, -1)"
+    (keydown.arrowdown)="browse($event, commandInput, 1)"
+  />
+  @if (runtime.output().length > 0) {
+    <button type="button" class="ghost" (click)="runtime.clearOutput()" title="Vider la console">
+      Vider
+    </button>
+  }
+</form>

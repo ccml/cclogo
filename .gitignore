@@ -1,0 +1,34 @@
+# CCLogo — fichiers à ne pas versionner.
+# Les règles propres à l'application Angular sont dans frontend/.gitignore.
+
+# Dépendances et builds
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+frontend/coverage/
+
+# Journaux
+*.log
+npm-debug.log*
+
+# Secrets et certificats locaux (HTTPS sur le réseau local)
+.env
+.env.*
+*.pem
+*.key
+*.crt
+
+# Claude Code : réglages personnels (launch.json reste partagé)
+.claude/settings.local.json
+
+# Éditeurs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+
+# Système
+.DS_Store
+Thumbs.db
